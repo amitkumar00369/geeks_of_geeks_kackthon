@@ -1,0 +1,1 @@
+B1 • Pure ledger with chronological allocation inside worker-confirmed settlement groups. backend/app/domain.py and tests. uv run pytest -q passed 15 including 500 generated examples. Initial npm install exited 1 (edgesOut).
