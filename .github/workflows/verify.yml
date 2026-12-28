@@ -1,0 +1,46 @@
+name: Verify ledger
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Backend
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run ruff check app
+          uv run mypy app/domain.py app/providers.py app/report.py
+          uv run pytest --cov=app
+      - name: Client and mobile
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: PostgreSQL smoke
+        run: |
+          export POSTGRES_PASSWORD=$(openssl rand -hex 20)
+          docker compose up --build --wait
+          PYTHONPATH=backend backend/.venv/bin/python tests/smoke.py
+      - name: Python audit
+        working-directory: backend
+        run: |
+          uv export --frozen --no-dev --no-hashes > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+      - name: JavaScript audit
+        if: always()
+        working-directory: frontend
+        run: npm audit --audit-level=high
