@@ -19,3 +19,6 @@ From backend set PYTHONPATH to . and run uv run python tests/evaluate.py. Six sc
 
 ## Performance
 See [local smoke](../evidence/07-deploy/smoke.txt). Single observations on a Windows Docker Desktop host. API times include local HTTP. Parser and matching times are in-process Python. No production throughput guarantee. Run commands in README and DEPLOY to reproduce.
+
+## Responsive layout
+From frontend run npm run e2e with all three Playwright engines installed. Three workflows run per engine. Chromium and WebKit emulate mobile touch. Firefox uses resized desktop windows. Check the landing page at 320 px, the dashboard at ten sizes from 320 to 1920 px including phone landscape, and evidence, reconciliation, reports and settings at five widths. Assertions cover navigation, page and panel overflow. Original Chromium failure at 320 px showed navigation 349 px wide in a 295 px container. Physical iOS, Android and macOS testing remains pending.

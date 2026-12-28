@@ -1,5 +1,17 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
+  projects: [
+    {
+      name: "chromium",
+      use: { browserName: "chromium", hasTouch: true, isMobile: true },
+    },
+    {
+      name: "webkit",
+      use: { browserName: "webkit", hasTouch: true, isMobile: true },
+    },
+    { name: "firefox", use: { browserName: "firefox" } },
+  ],
+  workers: 1,
   testDir: "../tests",
   use: {
     baseURL: "http://127.0.0.1:5173",

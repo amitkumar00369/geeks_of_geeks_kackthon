@@ -166,7 +166,7 @@ function Editor({
       <h3>
         {f ? "#" + f.id + " · " + f.source + " · " + f.status : "Add a record"}
       </h3>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[460px]:grid-cols-2 gap-3">
         {Object.entries({
           kind: ["work", "payment", "deduction", "incentive"],
           currency: ["INR", "USD", "EUR"],
@@ -217,6 +217,7 @@ function Editor({
             }
             <input
               name={k}
+              inputMode={k === "amount" ? "decimal" : undefined}
               required
               type={
                 k === "day"
@@ -273,7 +274,7 @@ function Evidence({ s, run }: Props) {
   return (
     <>
       <h1>Evidence</h1>
-      <div className="split">
+      <div className="split evidence-layout">
         <section>
           <article>
             <label>
@@ -570,7 +571,7 @@ function App() {
         <div className="layout">
           <aside>
             <Brand />
-            <nav>
+            <nav aria-label="Main">
               {(
                 [
                   ["/", "Overview", LayoutDashboard],

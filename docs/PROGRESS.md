@@ -9,3 +9,5 @@
 - [ ] Owner to confirm workshop date, review evidence, capture available Codex screenshots, approve public target and publication. Push history and verify GitHub Actions before submitting repository and release. No external publication or paid deployment performed.
 
 Security follow-up implemented origin checks, private errors, request budgets, container restrictions and session regression tests. See docs/SECURITY.md. Public deployment remains pending.
+
+Responsive update. Wrapped small-screen navigation, stacked narrow forms, larger touch targets and tested three workflows across Chromium, WebKit and Firefox on Windows. See docs/TESTING.md.

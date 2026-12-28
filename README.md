@@ -33,7 +33,7 @@ npm run build
 npm run dev
 ```
 
-Visit http://127.0.0.1:5173 (or the hostname Vite prints). For mobile tests stop both development processes first. From frontend run `npx playwright install chromium` then `npm run e2e`. It starts its own API with browser.db and Vite. Use npm 11 if npm 10 reports edgesOut during dependency resolution.
+Visit http://127.0.0.1:5173 (or the hostname Vite prints). For mobile tests stop both development processes first. From frontend run `npx playwright install chromium webkit firefox` then `npm run e2e`. It starts its own API with browser.db and Vite. Use npm 11 if npm 10 reports edgesOut during dependency resolution.
 
 ## Read next
 - [Worker guide and demo script](docs/USER_GUIDE.md)

@@ -1,0 +1,12 @@
+﻿npm.cmd run e2e -- --timeout 12000
+Running 9 tests using 1 worker
+  ok 1 [chromium] › ..\tests\mobile.spec.ts:2:1 › review adjustment (727ms)
+  ok 2 [chromium] › ..\tests\mobile.spec.ts:17:1 › new worker reviews CSV and tracks an open case (1.2s)
+  ok 3 [chromium] › ..\tests\responsive.spec.ts:21:1 › responsive worker journey (895ms)
+  ok 4 [webkit] › ..\tests\mobile.spec.ts:2:1 › review adjustment (1.2s)
+  ok 5 [webkit] › ..\tests\mobile.spec.ts:17:1 › new worker reviews CSV and tracks an open case (1.8s)
+  ok 6 [webkit] › ..\tests\responsive.spec.ts:21:1 › responsive worker journey (1.7s)
+  ok 7 [firefox] › ..\tests\mobile.spec.ts:2:1 › review adjustment (2.6s)
+  ok 8 [firefox] › ..\tests\mobile.spec.ts:17:1 › new worker reviews CSV and tracks an open case (2.1s)
+  ok 9 [firefox] › ..\tests\responsive.spec.ts:21:1 › responsive worker journey (2.7s)
+  9 passed (21.2s)

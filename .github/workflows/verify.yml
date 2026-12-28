@@ -28,7 +28,7 @@ jobs:
           npm run lint
           npm test
           npm run build
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit firefox
           npm run e2e
       - name: PostgreSQL smoke
         run: |
