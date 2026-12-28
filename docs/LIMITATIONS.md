@@ -1,0 +1,11 @@
+# Release boundaries
+- This is a local evaluation build. Use synthetic files. No public deployment, external data transfer, real worker validation or independent penetration test took place.
+- English navigation and PDF headings. Drafts support English and Hindi. Hindi OCR data is installed in Docker. No live Hindi accuracy claim. PDF standard fonts can lose non-Latin text. Use UTF-8 CSV for such identifiers.
+- The web manifest provides installation metadata. No offline cache, background sync or offline editing. A network connection to the API is required.
+- Settlement group is a worker-confirmed payer and cycle key. Matching prioritizes shared references inside the group, then chronology. Same-day exact offsets across groups produce hints. No inferred cross-period allocations, foreign exchange, fractional hours, stacked incentive formulas or bank integrations.
+- Dashboard difference is signed. Unrelated credits can offset shortages. Inspect individual groups. Browser formatting uses JS numbers and very large aggregates exceed exact display precision. Backend integer arithmetic remains authoritative.
+- A CSV is validated as one batch. A malformed row rejects the file. PNG and common baseline/progressive JPEG only. Scanned PDF support is limited by rendering size and OCR. Preview text is clipped. Raw PDFs are downloadable. A blank or unreliable result needs manual input.
+- Raw source and audit histories live in the database. File deletion discards its corrections. Case notes and backups may retain user-entered information. Demo reset creates a new account without purging the old one. No account erasure UI, automatic retention job or encrypted column storage. Do not use personal data.
+- Native document libraries run in the API process. No malware scanner, worker sandbox or multi-process throttling. A production operator needs quotas, backups and a retention policy. Full workspace retrieval and matching are designed for small personal ledgers.
+- The provider guard checks selected tokens. It cannot establish whether a statement is true, negated or complete. No live AI integration test. Review all entries. No automatic external messaging.
+- Regression suite and mobile Chromium coverage are selective. No independent accessibility audit, production load test, multi-browser testing or complete backend static typing.

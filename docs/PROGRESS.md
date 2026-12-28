@@ -1,5 +1,9 @@
-1. Understand complete. See RESEARCH and PROBLEM_STATEMENT.
-2. Plan next. Then implement account → evidence → decision → settlement, reports and cases, validation, review, packaging and CI.
-Plan recorded. Begin core slice.
-Core API and migration applied locally. 21 tests passed. Client pending.
-React workflow built. Mobile Playwright demo adjustment passed. Reports next.
+# Milestone tracker and submission checklist
+- [x] Understand and plan. Inspected scaffold and tools, checked challenge, recorded research, decisions, API and acceptance criteria.
+- [x] Build core. Register, upload CSV or slips, review, link and reconcile, generate statements, follow up and demonstrate with synthetic data.
+- [x] Test and debug. See TESTING and evidence/05-debug for defects and mock evaluation limits.
+- [x] Local review and packaging. Compose, migration, browser workflows, restart smoke, dependency audits, source release and evidence index.
+- [x] Automation configured. GitHub Actions execution remains unverified.
+- [ ] Complete Hindi reporting and live OCR evaluation, production privacy hardening, deeper accessibility review and live provider verification with approved synthetic data.
+- [ ] Owner to recruit voluntary participants and supply anonymous findings. No interviews conducted.
+- [ ] Owner to confirm workshop date, review evidence, capture available Codex screenshots, approve public target and publication. Push history and verify GitHub Actions before submitting repository and release. No external publication or paid deployment performed.

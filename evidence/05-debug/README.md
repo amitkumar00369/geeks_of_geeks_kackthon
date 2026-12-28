@@ -1,1 +1,2 @@
 D1 • Review exact-reference precedence, numeric normalization, ambiguous dates and duplicate headers using tests/test_regression.py.
+The four failures in before.txt passed in after.txt. CSV now rejects duplicate headers and numeric dates. Normalize amounts before comparing identities. Reserve exact references before chronological allocation. Audit and type output retained. The later guard test initially failed collection because the helper did not exist. The original mock evaluation is the behavioral reproduction.
