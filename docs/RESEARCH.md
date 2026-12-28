@@ -1,0 +1,6 @@
+# Desk research
+[Gridwise](https://gridwise.io/features) advertises cross-app earnings and mileage tracking. Our focus is a narrower question about source-backed differences within one settlement. No claim of exclusive functionality. The motivating scenario comes from the brief. Frequency, trust in OCR and time saved remain hypotheses.
+[Challenge](https://www.geeksforgeeks.org/build-with-codex-access-code#challenge) confirms solo work, eight stages, rubric weights 30/25/20/15/10 in brief order, public GitHub history and AGENTS.md, evidence and runnable release or URL. One month from workshop, date unknown. Intermediate stage names follow the brief.
+## Consent and field sheet
+Recruit 10 volunteers across gig, freelance and contract work. Explain withdrawal, skip questions, collect no names or real documents. Ask how they checked their last settlement, what was unclear, what they did and what would make sharing unsafe.
+Invite five volunteers to compare two equivalent synthetic bundles manually and with the app, alternating order. Ask them to find the missing amount, correct a typo and explain a deduction. Record anonymous code, role, order, seconds per method, errors, unaided completion, clarity 1–5 and optional comment. Compare paired times, error counts, completion fractions and median clarity. No sessions conducted.

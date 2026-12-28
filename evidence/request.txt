@@ -1,0 +1,985 @@
+# ROLE AND MISSION
+
+Act as a senior full-stack software engineer, AI engineer,
+software architect, UI/UX designer, QA engineer, security
+engineer, DevOps engineer, and technical documentation specialist.
+
+Build a complete, professional, production-oriented application
+for the GeeksforGeeks Build with Codex hackathon.
+
+The objective is to create a genuinely useful, highly competitive,
+technically sound, explainable, and fully runnable product.
+
+Do not build a generic chatbot, a superficial CRUD application,
+or a visually impressive prototype with non-functional features.
+
+# 1. PROJECT
+
+Project Name: KaamKaHisaab
+
+Tagline:
+Every hour. Every task. Every rupee accounted for.
+
+Theme:
+Open Innovation, Social Impact, Financial Transparency.
+
+Target users:
+- Gig workers
+- Delivery workers
+- Freelancers
+- Daily-wage workers
+- Contract workers
+
+Problem:
+
+Workers often receive payments that are difficult to reconcile
+against their completed tasks, promised rates, incentive messages,
+working hours, deductions, and payment receipts.
+
+Their evidence is scattered across screenshots, PDFs, spreadsheets,
+messages, and manually maintained records.
+
+Build a platform that converts this fragmented evidence into
+verified, understandable payment reconciliation reports.
+
+The application must distinguish confirmed discrepancies,
+ambiguous records, missing evidence, legitimate deductions,
+and payments that are completely reconciled.
+
+Never automatically accuse an employer or platform of wrongdoing.
+
+# 2. OFFICIAL HACKATHON REQUIREMENTS
+
+Align development with the following judging rubric:
+
+- Lifecycle coverage and depth: 30 marks
+- Codex capability use and fit: 25 marks
+- Model and reasoning-effort discipline: 20 marks
+- Working result and engineering craft: 15 marks
+- Problem worth solving and originality: 10 marks
+
+The project is a solo submission.
+
+Required deliverables include:
+- Public GitHub repository
+- Authentic Git commit history
+- AGENTS.md
+- Codex Evidence Pack
+- Live URL or runnable release
+
+Official reference:
+https://www.geeksforgeeks.org/build-with-codex-access-code#challenge
+
+Verify official requirements if network access is available.
+
+Do not invent contest requirements, judging scores,
+official lifecycle names, or eligibility rules.
+
+Use the following as our proposed lifecycle mapping unless
+the official documentation specifies otherwise:
+
+Understand, Plan, Build, Test, Debug, Review, Deploy, Automate.
+
+# 3. EXISTING REPOSITORY
+
+Use the existing project directory and preserve its structure:
+
+project/
+  AGENTS.md
+  README.md
+  frontend/
+  backend/
+  tests/
+  docs/
+  evidence/
+  .github/workflows/
+  docker-compose.yml
+  .env.example
+
+Inspect all existing files before modifying anything.
+
+Do not unnecessarily delete files or overwrite user work.
+
+Check the operating system, available Python and Node versions,
+Git, package managers, Docker, and available memory.
+
+Support Windows development and Linux-based deployment.
+
+Report missing prerequisites honestly.
+
+# 4. TECHNOLOGY STACK
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui where appropriate
+- React Router
+- TanStack Query
+- React Hook Form
+- Zod validation
+- Progressive Web App capabilities
+
+Backend:
+- Python
+- FastAPI
+- Pydantic
+- SQLAlchemy
+- Alembic
+
+Database:
+- PostgreSQL
+
+AI:
+- Provider-independent AI abstraction
+- Groq API using supported open-weight models
+- Optional Ollama local inference
+- Structured JSON outputs
+- Schema validation
+- Configurable models through environment variables
+
+Verify actual model availability, licensing, compatibility,
+and rate limits before selecting a model.
+
+Do not assume that Grok and Groq are the same service.
+
+Document processing:
+- PyMuPDF
+- PaddleOCR or Tesseract
+- Image preprocessing when necessary
+- CSV parsing
+
+Infrastructure:
+- Docker
+- Docker Compose
+- GitHub Actions
+- Redis and Celery only when justified by workload
+
+Testing:
+- Pytest
+- Hypothesis
+- HTTPX
+- Vitest
+- Playwright
+
+Avoid unnecessary dependencies, microservices, Kubernetes,
+Kafka, graph databases, and distributed infrastructure.
+
+Prefer simplicity where it does not undermine reliability.
+
+# 5. SOFTWARE ARCHITECTURE
+
+Use a modular monolith with clean architectural boundaries.
+
+Apply SOLID principles pragmatically.
+
+Separate:
+- Domain models
+- Application services
+- Infrastructure
+- API interfaces
+- Database repositories
+- AI providers
+- OCR providers
+- Reconciliation algorithms
+- Authentication and authorization
+- Reporting
+- Audit logging
+
+Keep core business logic independent of FastAPI,
+database frameworks, and external AI providers.
+
+Use dependency injection where beneficial.
+
+Avoid unnecessary abstractions and repetitive boilerplate.
+
+Suggested backend modules:
+
+backend/
+  app/
+    main.py
+    core/
+    api/
+    auth/
+    domain/
+    services/
+    repositories/
+    models/
+    schemas/
+    integrations/
+    workers/
+    utils/
+  migrations/
+  tests/
+  pyproject.toml
+  Dockerfile
+
+Adapt this structure based on actual requirements.
+Document architectural decisions and trade-offs.
+
+# 6. CORE FEATURES
+
+Implement the following complete workflows.
+
+A. Authentication
+- Registration
+- Login
+- Logout
+- Secure password hashing
+- Access and refresh tokens
+- Token expiration and revocation
+- Resource ownership checks
+
+B. User onboarding
+- Worker type selection
+- Preferred language
+- Currency and timezone
+- Simple guided onboarding
+
+C. Evidence management
+- Upload screenshots, images, PDFs and CSV files
+- Manual record entry
+- File validation
+- File size limits
+- Duplicate file detection
+- Original source preservation
+- Evidence preview
+- Processing status indicators
+- Secure evidence deletion
+
+D. AI-powered extraction
+Extract structured records such as:
+- Completed tasks
+- Transaction identifiers
+- Working hours
+- Payment commitments
+- Incentive conditions
+- Promised payment rates
+- Received payments
+- Deductions
+- Dates and currencies
+
+Each extracted value must retain its source reference.
+
+Store page numbers, text snippets, or bounding boxes
+when supported by the extraction provider.
+
+Do not fabricate extracted information.
+
+If information is missing or uncertain, mark it for
+human review instead of guessing.
+
+E. Human verification
+- Side-by-side original evidence and extracted values
+- Accept, reject, or correct extracted data
+- Show uncertainty and conflicting information
+- Preserve correction history
+
+F. Deterministic reconciliation engine
+
+Implement a robust reconciliation engine that supports:
+- Exact transaction matching
+- Date-based matching
+- Task-based matching
+- One-to-one payment matching
+- One-to-many payment allocation
+- Partial payments
+- Duplicate detection
+- Incentive eligibility
+- Transparent deductions
+- Conflicting records
+- Unmatched records
+- Multiple payment periods
+
+Never use an LLM as the final authority for arithmetic.
+
+Use Python Decimal or integer minor currency units.
+
+Distinguish:
+- Confirmed matched records
+- Possible matches
+- Missing evidence
+- Unexplained differences
+- Verified deductions
+
+Preserve monetary consistency and prevent double-counting.
+
+Every reconciliation result must be reproducible
+from its confirmed input records.
+
+G. Payment Evidence Graph
+
+Implement source-linked relationships among:
+- Original documents
+- Extracted records
+- Verified work events
+- Payment commitments
+- Incentives
+- Payment transactions
+- Adjustments
+- Reconciliation outcomes
+
+Allow users to inspect why a discrepancy was identified
+and trace the calculation to original evidence.
+
+Use PostgreSQL relationships rather than introducing
+a separate graph database without justification.
+
+H. Dashboard
+- Expected earnings
+- Received earnings
+- Verified deductions
+- Unreconciled differences
+- Pending verification
+- Payment timeline
+- Earnings and payment trends
+- Recent evidence
+- Actionable discrepancy cards
+
+All figures must originate from actual backend data.
+
+I. Case and resolution management
+- Create a case from discrepancy findings
+- Add supporting evidence
+- Record follow-up actions
+- Track pending, reviewed, resolved and closed states
+- Track resolution history
+
+J. Report generation
+- Downloadable PDF report
+- CSV export
+- Itemized calculation breakdown
+- Source evidence references
+- Professional follow-up message drafts
+- Hindi and English support
+
+Require user approval before any external communication.
+
+Do not automatically send complaints or messages.
+
+K. Demo mode
+- Realistic synthetic datasets
+- An immediately usable end-to-end demonstration
+- Clear synthetic-data labels
+- Resettable demo environment
+- No exposure of actual users' private information
+
+L. Reliability
+If AI APIs are unavailable, the user must still be able
+to manually enter, verify and reconcile records.
+
+# 7. PROFESSIONAL UI/UX
+
+Create a polished, original design suitable for a real startup.
+
+Design direction:
+- Modern, trustworthy financial application
+- Clean white and neutral surfaces
+- Emerald or teal primary accent
+- Clear typography and information hierarchy
+- Mobile-first responsive design
+- Consistent spacing
+- Accessible color contrast
+- Keyboard navigation
+- Professional data visualization
+- Subtle, purposeful animations
+
+Implement:
+- Landing page
+- Login and registration
+- Onboarding
+- Dashboard
+- Evidence upload
+- Evidence verification workspace
+- Reconciliation workspace
+- Discrepancy details
+- Payment timeline
+- Reports
+- Cases
+- Settings
+
+Use meaningful icons and charts.
+
+Include proper:
+- Loading states
+- Empty states
+- Validation messages
+- Success states
+- Error states
+- Retry actions
+- Confirmation dialogs
+
+Every visible button and navigation link must work.
+
+Do not use placeholder buttons, fake metrics,
+fake charts, or unfinished feature screens.
+
+Avoid excessive gradients, unnecessary cards,
+decorative badges, and generic AI-generated visual clutter.
+
+Make the application simple enough for a non-technical
+worker to understand without extensive training.
+
+# 8. PROFESSIONAL CODE QUALITY
+
+Write maintainable software that an experienced human
+engineering team can easily understand and extend.
+
+Use meaningful names, explicit types, small focused functions,
+and clear business rules.
+
+Comments should explain why a decision is necessary,
+not repeat obvious implementation details.
+
+Avoid:
+- Excessive comments
+- Dead code
+- Duplicated logic
+- God classes
+- Giant functions
+- Unnecessary design patterns
+- Hardcoded environment-specific values
+- Broad exception handling without reason
+- Silent failures
+- Fake implementations
+- Unnecessary dependencies
+
+Follow Python and TypeScript linting standards.
+
+Use Ruff, formatting tools, type checking,
+and appropriate frontend linting.
+
+Do not conceal AI contributions or fabricate human authorship.
+Maintain transparent Codex development evidence.
+
+# 9. SECURITY AND PRIVACY
+
+Implement security from the beginning.
+
+Requirements:
+- Secure authentication
+- Resource-level authorization
+- Input validation
+- SQL injection protection
+- XSS protection
+- Secure CORS configuration
+- CSRF protection where applicable
+- Rate limiting where justified
+- Secure file handling
+- Safe file names
+- File content validation
+- Secret management
+- PII masking
+- Privacy-aware structured logging
+- Secure error responses
+- Data deletion
+- Dependency vulnerability scanning
+
+Treat uploaded evidence and extracted document text
+as untrusted input.
+
+Protect AI workflows against prompt injection.
+
+Never place API keys or user documents in the public repository.
+
+Never transmit sensitive documents to external AI providers
+without explicit consent and appropriate data minimization.
+
+Create a threat model and document limitations.
+
+Require approval before destructive operations,
+external communications, or paid cloud deployment.
+
+# 10. TESTING STRATEGY
+
+Testing is a core deliverable, not a final optional activity.
+
+A. Unit testing
+Test every critical business rule independently.
+
+B. Integration testing
+Test API endpoints, authentication, database persistence,
+external provider adapters and data validation.
+
+C. Property-based testing
+Use Hypothesis to verify financial invariants, including:
+- No double-counting
+- Conservation of allocated payment amounts
+- Deterministic results
+- Duplicate input idempotency
+- Correct currency precision
+- Stable reconciliation under supported input reorderings
+
+D. Frontend testing
+Test components, form validation, error handling,
+loading states and user interactions.
+
+E. End-to-end testing
+Use Playwright to execute complete realistic user workflows.
+
+F. Security testing
+Verify ownership boundaries, expired tokens,
+invalid uploads, malicious input and prompt injection.
+
+G. Performance testing
+Measure representative API response times,
+document processing times and reconciliation throughput.
+
+H. AI evaluation
+Create labelled synthetic datasets.
+
+Measure extraction accuracy, field-level precision,
+recall, uncertainty handling, and unsupported input behaviour.
+
+Never invent test results or benchmark metrics.
+
+Distinguish tests using mocked providers from actual
+live-provider integration tests.
+
+If an external provider is unavailable, report that
+the live integration test was not executed.
+
+# 11. REAL-WORLD TEST SCENARIOS
+
+Create and execute at least the following scenarios:
+
+01. Worker completes tasks worth INR 8400 and receives INR 7150.
+02. Worker receives complete payment.
+03. Worker receives a partial payment.
+04. Same screenshot uploaded multiple times.
+05. Same amount appears in different transactions.
+06. Multiple tasks are covered by one payment.
+07. A task is paid through multiple transactions.
+08. Incentive target is not completed.
+09. Incentive evidence conflicts with payment statement.
+10. OCR misreads 750 as 7500.
+11. Currency or date format is inconsistent.
+12. Screenshot has low image quality.
+13. Uploaded PDF is corrupted.
+14. User uploads unsupported documentation.
+15. AI provider is unavailable.
+16. AI provider reaches rate limit.
+17. Malformed AI JSON response.
+18. Uploaded document contains prompt injection.
+19. Unauthorized cross-user record access.
+20. User deletes original evidence.
+21. Concurrent duplicate uploads.
+22. Negative or invalid monetary values.
+23. Expired authentication token.
+24. Hindi-language evidence.
+25. Entire workflow on a mobile viewport.
+26. Report totals match dashboard totals.
+27. Clean installation in a new environment.
+28. Restart application without losing persisted records.
+
+Create additional edge cases discovered during implementation.
+
+Target 100 or more meaningful automated tests
+if the project scope justifies them.
+
+Execute at least 500 generated property-based scenarios.
+
+Report achieved coverage, failures, skipped tests,
+and remaining risks honestly.
+
+Prioritize meaningful coverage over artificial test counts.
+
+# 12. REAL USER VALIDATION
+
+Prepare a usability testing protocol for:
+- Gig workers
+- Freelancers
+- Contract workers
+
+Target:
+- 10 voluntary problem-validation interviews
+- 5 voluntary usability testing sessions
+
+Prepare anonymized interview questions and feedback forms.
+
+Do not fabricate interviews, participants, testimonials,
+or user validation results.
+
+The human project owner will recruit consenting participants
+and provide anonymized feedback.
+
+Compare:
+- Manual reconciliation completion time
+- Application-assisted reconciliation completion time
+- Error frequency
+- Task completion rate
+- Ease of understanding
+
+Improve usability based on genuine feedback.
+
+# 13. CODEX DEVELOPMENT LIFECYCLE
+
+PHASE 1: UNDERSTAND
+
+- Inspect the existing repository.
+- Research the problem and existing competitors.
+- Identify what is verified and what remains hypothetical.
+- Define target users and problem boundaries.
+- Identify privacy, financial and technical risks.
+- Define measurable acceptance criteria.
+
+Write:
+docs/PROBLEM_STATEMENT.md
+docs/RESEARCH.md
+evidence/01-understand/
+
+PHASE 2: PLAN
+
+- Define MVP and optional features.
+- Design user flows.
+- Create architecture and database diagrams.
+- Define API contracts.
+- Create the implementation backlog.
+- Document key architecture decisions.
+- Establish test and security strategies.
+
+Write:
+docs/ARCHITECTURE.md
+docs/HLD.md
+docs/LLD.md
+docs/SECURITY.md
+evidence/02-plan/
+
+Present a concise architecture and implementation plan
+before major coding begins.
+
+PHASE 3: BUILD
+
+Implement the application in small vertical slices.
+
+Each slice should include:
+- Backend functionality
+- Necessary database migrations
+- Frontend integration
+- Validation
+- Relevant tests
+- Documentation
+- Reviewable Git changes
+
+First deliver a working upload-to-reconciliation workflow.
+
+Then add reporting, case management and other features.
+
+Do not prioritize optional features over core workflow completion.
+
+Save evidence to evidence/03-build/.
+
+PHASE 4: TEST
+
+Run automated tests throughout development.
+
+Record actual commands, exit codes, passed tests,
+failed tests, skipped tests and coverage.
+
+Save actual reports to evidence/04-test/.
+
+PHASE 5: DEBUG
+
+For genuine defects discovered:
+
+1. Observe the behaviour.
+2. Reproduce the defect.
+3. Create a failing regression test.
+4. Identify the root cause.
+5. Implement the smallest effective fix.
+6. Run the original and regression tests.
+7. Document the before-and-after results.
+
+Do not deliberately manufacture bugs to create evidence.
+
+Save evidence to evidence/05-debug/.
+
+PHASE 6: REVIEW
+
+Perform architectural, code quality, security,
+accessibility and maintainability reviews.
+
+Inspect actual Git diffs.
+
+Categorize issues by severity and resolve
+critical and high-priority findings.
+
+Save evidence to evidence/06-review/.
+
+PHASE 7: DEPLOY
+
+Create:
+- Backend Dockerfile
+- Frontend Dockerfile
+- Docker Compose configuration
+- Database migrations
+- Environment configuration
+- Health endpoints
+- Deployment documentation
+- Demo seed command
+- Smoke tests
+
+Verify installation in a clean environment.
+
+Produce a runnable release.
+
+Deploy externally only after obtaining required approval,
+credentials and infrastructure access.
+
+Save evidence to evidence/07-deploy/.
+
+PHASE 8: AUTOMATE
+
+Create GitHub Actions pipelines for:
+- Backend linting
+- Backend tests
+- Frontend linting
+- Frontend tests
+- Type checking
+- Frontend production build
+- Dependency auditing
+- Docker build
+- Integration verification where feasible
+
+Save evidence to evidence/08-automate/.
+
+Do not claim GitHub Actions execution unless the
+workflow has actually run successfully on GitHub.
+
+# 14. AGENTS.MD
+
+Create and maintain a concise root AGENTS.md.
+
+Include:
+- Repository structure
+- Architecture boundaries
+- Coding conventions
+- Setup commands
+- Test commands
+- Security restrictions
+- Financial correctness rules
+- Documentation requirements
+- Git workflow
+- Evidence recording requirements
+
+Check relevant instructions before every task.
+
+Prefer repository-specific instructions rather than
+generic coding advice.
+
+Keep the root file concise and add scoped instructions
+only if required.
+
+# 15. MODEL AND REASONING DISCIPLINE
+
+Separate development-time Codex models from
+application runtime AI models.
+
+Recommended development reasoning strategy:
+- Low effort for simple documentation and formatting
+- Medium effort for standard implementation
+- High effort for architecture and financial algorithms
+- High effort for security and cross-module reasoning
+- Extra-high effort only for justified difficult tasks
+
+Do not pretend to switch your own model or reasoning settings
+if that functionality is not available.
+
+Recommend settings for the next session when needed.
+
+Record actual model and reasoning settings only when
+they are available or confirmed by the human operator.
+
+Maintain evidence/MODEL_USAGE.md with:
+- Date
+- Task
+- Selected model
+- Reasoning effort
+- Selection justification
+- Actual results
+- Human corrections
+- Verification outcome
+- Associated commit
+
+Record unavailable metrics as "Not available".
+
+# 16. EVIDENCE PACK
+
+Maintain evidence continuously.
+
+For every significant development task, capture:
+- Task identifier
+- Lifecycle phase
+- Actual prompt
+- Model and reasoning effort
+- Capability used
+- Design decisions
+- Changed files
+- Actual test commands
+- Actual verification results
+- Human decisions
+- Known limitations
+- Git commit reference
+
+Create evidence/INDEX.md for easy jury navigation.
+
+Use genuine tool output, Git diffs, test reports,
+and session transcripts where available.
+
+Ask the human operator to capture Codex screenshots
+when direct screenshots are unavailable.
+
+Never fabricate screenshots, transcripts, tool output,
+commit history, benchmarks or model usage.
+
+Use Codex capabilities such as planning, repository inspection,
+terminal execution, file editing, review, skills,
+worktrees, or browser testing where supported and useful.
+
+Do not use capabilities merely to inflate the evidence pack.
+
+# 17. GIT WORKFLOW
+
+Use Git from the beginning.
+
+Create small, meaningful, reviewable commits.
+
+Suggested commit format:
+
+docs: define problem statement and project scope
+docs: record architecture decisions
+feat: initialize project foundation
+feat: implement authentication
+feat: implement evidence ingestion
+feat: implement reconciliation engine
+test: verify monetary reconciliation invariants
+fix: resolve verified reconciliation defect
+ci: configure automated verification
+
+Never backdate commits or manufacture a development history.
+
+Do not commit secrets, private records, virtual environments,
+node_modules, database dumps or generated caches.
+
+Create a comprehensive .gitignore.
+
+Only push to an authorized GitHub repository.
+
+# 18. DOCUMENTATION
+
+Produce complete professional documentation:
+
+- README.md
+- AGENTS.md
+- Problem statement
+- Competitive research
+- High-level design
+- Low-level design
+- Database ER diagram
+- API specification
+- Architecture decision records
+- Security and privacy model
+- User guide
+- Local installation guide
+- Deployment guide
+- Testing report
+- Known limitations
+- Codex Evidence Pack
+- Demo presentation script
+
+Use Mermaid diagrams where appropriate.
+
+Document actual implementation rather than planned
+features that were never completed.
+
+# 19. FINAL DELIVERABLES
+
+A complete project must include:
+
+1. Working responsive frontend.
+2. Working FastAPI backend.
+3. PostgreSQL schema and migrations.
+4. Configurable AI integration.
+5. OCR and document processing.
+6. Deterministic reconciliation engine.
+7. Source-linked evidence verification.
+8. Downloadable reports.
+9. Realistic synthetic demo data.
+10. Automated tests.
+11. Security review.
+12. Docker configuration.
+13. CI/CD configuration.
+14. Complete documentation.
+15. Genuine Codex Evidence Pack.
+16. Authentic Git history.
+17. Live URL or verified runnable release.
+18. Final submission checklist.
+
+# 20. DEFINITION OF DONE
+
+Do not declare the project complete until:
+
+- Core workflows function end to end.
+- Frontend and backend are genuinely connected.
+- Dashboard displays real application data.
+- Financial calculations are reproducible.
+- Critical security and ownership checks pass.
+- Tests have actually been executed.
+- Known defects and limitations are documented.
+- Production frontend builds successfully.
+- Installation instructions have been verified.
+- Demo workflow is understandable to non-technical users.
+- Evidence is traceable to actual engineering work.
+
+# 21. EXECUTION PROTOCOL
+
+Begin by inspecting the current repository and environment.
+
+Do not generate the entire project blindly in one massive
+implementation step.
+
+Maintain a persistent progress tracker in docs/PROGRESS.md.
+
+Break the project into manageable milestones.
+
+Complete the planning phase first.
+
+Continue incrementally through implementation, testing,
+debugging, review, deployment preparation and automation.
+
+At each milestone:
+- Inspect relevant existing code.
+- Implement the smallest coherent vertical slice.
+- Run relevant checks.
+- Fix verified issues.
+- Update documentation and evidence.
+- Present a concise progress summary.
+
+For each summary, include:
+1. What was implemented.
+2. Why the design was selected.
+3. Files changed.
+4. Verification actually performed.
+5. Remaining issues.
+6. Next milestone.
+
+Proceed independently on ordinary implementation tasks.
+
+Pause for decisions involving:
+- Significant architecture changes
+- Scope changes affecting the deadline
+- Paid services
+- Sensitive external data transfers
+- Destructive operations
+- External deployment credentials
+- Actual user validation
+
+If blocked, explain the blocker honestly and continue with
+independent work where possible.
+
+Prioritize working software, financial correctness,
+privacy, user experience, and genuine engineering evidence
+over unnecessary features.
+
+Start now with Phase 1: Understand.

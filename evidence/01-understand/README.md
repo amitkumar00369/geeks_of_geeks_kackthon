@@ -1,0 +1,1 @@
+U1 • Inspected clean amit at 6072690. Eleven empty scaffold files. Windows 11, ~3.45 GiB free, Python 3.12/3.10, uv 0.11.32, Git 2.49, Node 22.17 outside sandbox, Compose 5.1.4. docker info failed (Linux pipe unavailable). Tesseract eng/osd only. Web inspection recorded in docs/RESEARCH.md.

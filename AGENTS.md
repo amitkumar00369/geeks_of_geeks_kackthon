@@ -1,0 +1,3 @@
+Read docs/PROGRESS.md before work. Follow README setup. Keep React in frontend, FastAPI in backend, cross-stack tests in tests. Run uv run pytest from backend and npm test plus npm run build from frontend.
+Use typed boundaries, Ruff and TypeScript. Keep matching pure, sort inputs, use paise and verify conservation. Only approved rows affect totals. Scope every lookup by owner. Never log or commit documents or tokens, transmit without consent or send complaints.
+Commit focused slices locally. Update docs and evidence with actual commands, failures, limitations and commit references. Ask before publishing.
