@@ -1,12 +1,17 @@
+import os
+import secrets
+import time
 from hashlib import sha256
-import secrets, time, os
-from fastapi import Request, Response, Depends, HTTPException
+from typing import Annotated
+
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError
+from fastapi import Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from .db import User, Token, session
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from .db import Token, User, session
 
 hasher = PasswordHasher()
 
@@ -69,7 +74,7 @@ def authenticate(c, s, response, register):
     return issue(s, u, response)
 
 
-def current(request: Request, s: Session = Depends(session)):
+def current(request: Request, s: Annotated[Session, Depends(session)]):
     t = s.get(Token, digest(request.cookies.get("access", "")))
     if not t or t.expires <= time.time():
         raise HTTPException(401, "Sign in again")

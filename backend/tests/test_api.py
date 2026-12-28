@@ -68,3 +68,75 @@ def test_bad(name):
 
     with pytest.raises(HTTPException):
         extract(name, b"%PDF-bad")
+
+
+def test_cases_reports(client):
+    import pymupdf
+
+    c = client
+    c.post("/api/demo")
+    obj = dict(period="June W3", currency="INR", status="pending", note="check")
+    assert c.post("/api/cases", json=obj).is_success
+    case = c.get("/api/workspace").json()["cases"][0]
+    path = "/api/cases?id=" + str(case["id"])
+    assert c.post(path, json={**obj, "status": "resolved"}).is_success
+    assert "1250.00" in c.get("/api/report/csv").text
+    with pymupdf.open(stream=c.get("/api/report/pdf").content, filetype="pdf") as pdf:
+        assert "1250.00" in pdf[0].get_text()
+    c.post("/api/demo")
+    assert c.post(path, json=obj).status_code == 404
+
+
+def test_expiry(client, monkeypatch):
+    from app import auth
+
+    client.post("/api/demo")
+    now = auth.time.time()
+    monkeypatch.setattr(auth.time, "time", lambda: now + 901)
+    assert client.get("/api/workspace").status_code == 401
+    assert client.post("/api/refresh").is_success
+    assert client.get("/api/workspace").is_success
+
+
+def test_concurrent_duplicates(client):
+    from concurrent.futures import ThreadPoolExecutor
+    from PIL import Image
+    import io
+
+    client.post("/api/demo")
+    b = io.BytesIO()
+    Image.new("RGB", (12, 12)).save(b, "PNG")
+
+    def send(_):
+        return client.post(
+            "/api/documents", files={"file": ("tiny.png", b.getvalue())}
+        ).status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(send, range(2))) == [200, 409]
+
+
+@pytest.mark.parametrize(
+    "method,path",
+    [
+        ("get", "workspace"),
+        ("get", "report/pdf"),
+        ("get", "report/csv"),
+        ("get", "documents/1"),
+        ("delete", "documents/1"),
+    ],
+)
+def test_private(client, method, path):
+    assert client.request(method, "/api/" + path).status_code == 401
+
+
+def test_rejection(client):
+    client.post("/api/demo")
+
+    def state():
+        return client.get("/api/workspace").json()
+
+    f = state()["facts"][-1]
+    client.post("/api/facts/" + str(f["id"]) + "?status=rejected", json=f["data"])
+    assert state()["groups"][-1]["gap"] == 125000
+    assert state()["facts"][-1]["status"] == "rejected"

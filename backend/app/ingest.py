@@ -1,7 +1,11 @@
-import csv, io, subprocess
+import csv
+import io
+import subprocess
+
 import pymupdf
-from PIL import Image, ImageOps, UnidentifiedImageError
 from fastapi import HTTPException
+from PIL import Image, ImageOps, UnidentifiedImageError
+
 from .domain import Entry
 
 

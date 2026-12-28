@@ -1,8 +1,8 @@
 from collections import defaultdict
 from datetime import date
-from typing import Literal
-from pydantic import BaseModel, Field, ConfigDict, model_validator
-from typing_extensions import Annotated
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Ref = Annotated[str, Field(pattern=r"^[\w][\w ./-]{0,49}$")]
 
@@ -46,7 +46,7 @@ def reconcile(rows: list[dict]) -> list[dict]:
         groups[e.currency, e.period].append((row["id"], e, ident))
     results = []
     for (currency, period), items in sorted(groups.items()):
-        totals = dict(work=0, incentive=0, deduction=0, payment=0)
+        totals = {"work": 0, "incentive": 0, "deduction": 0, "payment": 0}
         issues = []
         lines = []
         balances = []
@@ -55,12 +55,12 @@ def reconcile(rows: list[dict]) -> list[dict]:
         valid = [
             e
             for i, e, k in items
-            if len(set(x.model_dump_json() for x in identities[k].values())) == 1
+            if len({x.model_dump_json() for x in identities[k].values()}) == 1
             and i == min(identities[k])
         ]
         for i, e, k in sorted(items, key=lambda x: (x[1].day, x[0])):
             reason = "Counted"
-            if len(set(x.model_dump_json() for x in identities[k].values())) > 1:
+            if len({x.model_dump_json() for x in identities[k].values()}) > 1:
                 reason = "Conflicting reference"
             elif k in seen:
                 reason = "Duplicate"
@@ -89,7 +89,7 @@ def reconcile(rows: list[dict]) -> list[dict]:
             while amount and index < len(balances):
                 dest, left = balances[index]
                 used = min(amount, left)
-                allocations.append(dict(source=source, to=dest, value=used))
+                allocations.append({"source": source, "to": dest, "value": used})
                 amount -= used
                 balances[index][1] -= used
                 if used == left:

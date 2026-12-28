@@ -1,17 +1,23 @@
-from datetime import datetime, timezone
+import secrets
+import time
+from datetime import UTC, datetime
 from hashlib import sha256
-from typing import Literal, Annotated
-import time, secrets
-from fastapi import FastAPI, HTTPException, UploadFile, Depends, Request, Response
-from fastapi.responses import JSONResponse
-from sqlalchemy.orm import Session, defer
-from sqlalchemy import text
-from pydantic import BaseModel
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from .db import Doc, User, Fact, session
-from .auth import current, Credentials, authenticate, issue, rotate, save, hasher
-from .domain import Entry, reconcile
+
+import httpx
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import text
+from sqlalchemy.orm import Session, defer
+
+from .auth import Credentials, authenticate, current, hasher, issue, rotate, save
+from .db import Case, Doc, Fact, User, session
+from .domain import Entry, Ref, reconcile
 from .ingest import extract
+from .providers import propose, provider, redact
+from .report import render
 
 app = FastAPI()
 DB = Annotated[Session, Depends(session)]
@@ -101,7 +107,7 @@ def facts(s, u):
 def ledger(s, u):
     return reconcile(
         [
-            dict(id=f.id, data=f.data)
+            {"id": f.id, "data": f.data}
             for f in facts(s, u).filter(Fact.status == "accepted")
         ]
     )
@@ -115,24 +121,43 @@ def workspace(u: Owner, s: DB):
         .filter_by(owner=u.id)
         .order_by(Doc.id.desc())
     )
-    return dict(
-        name=u.name,
-        demo=u.name.startswith("demo:"),
-        profile=u.profile,
-        docs=[dict(id=d.id, name=d.name, mime=d.mime, snippet=d.snippet) for d in docs],
-        facts=[
-            dict(
-                id=f.id,
-                doc=f.doc,
-                data=f.data,
-                status=f.status,
-                source=f.source,
-                history=f.history,
-            )
+    return {
+        "name": u.name,
+        "demo": u.name.startswith("demo:"),
+        "profile": u.profile,
+        "docs": [
+            {
+                "id": d.id,
+                "name": d.name,
+                "mime": d.mime,
+                "excerpt": redact(d.snippet),
+                "snippet": d.snippet,
+            }
+            for d in docs
+        ],
+        "facts": [
+            {
+                "id": f.id,
+                "doc": f.doc,
+                "data": f.data,
+                "status": f.status,
+                "source": f.source,
+                "history": f.history,
+            }
             for f in facts(s, u).order_by(Fact.id)
         ],
-        groups=ledger(s, u),
-    )
+        "groups": ledger(s, u),
+        "provider": provider(),
+        "cases": [
+            {
+                "id": c.id,
+                "period": c.period,
+                "currency": c.currency,
+                "history": c.history,
+            }
+            for c in s.query(Case).filter_by(owner=u.id)
+        ],
+    }
 
 
 def ingest(s, u, name, b, accepted=False):
@@ -218,7 +243,7 @@ def create(e: Entry, u: Owner, s: DB, doc: int = 0):
 
 
 def stamp():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 @app.post("/api/facts/{id}")
@@ -226,7 +251,7 @@ def review(id: int, e: Entry, status: Literal["accepted", "rejected"], u: Owner,
     f = facts(s, u).filter(Fact.id == id).with_for_update().first()
     if not f:
         raise HTTPException(404, "Record unavailable")
-    f.history = [*f.history, dict(at=stamp(), before=f.data, status=f.status)]
+    f.history = [*f.history, {"at": stamp(), "before": f.data, "status": f.status}]
     f.data = e.model_dump(mode="json")
     f.status = status
     save(s)
@@ -237,9 +262,12 @@ def demo(s: DB, response: Response):
     u = User(
         name="demo:" + secrets.token_hex(8),
         password=hasher.hash(secrets.token_hex()),
-        profile=dict(
-            role="Delivery", currency="INR", language="English", zone="Asia/Kolkata"
-        ),
+        profile={
+            "role": "Delivery",
+            "currency": "INR",
+            "language": "English",
+            "zone": "Asia/Kolkata",
+        },
     )
     s.add(u)
     s.flush()
@@ -261,3 +289,78 @@ def demo(s: DB, response: Response):
         (head + "2026-06-21,June W3,deduction,Fuel,250,1,0").encode(),
     )
     return issue(s, u, response)
+
+
+@app.get("/api/report/{fmt}")
+def export(fmt: Literal["csv", "pdf"], u: Owner, s: DB):
+    sources = {f.id: f"Doc {f.doc} / {f.source}" for f in facts(s, u)}
+    return Response(
+        render(ledger(s, u), sources, fmt, u.name.startswith("demo:")),
+        media_type="application/pdf" if fmt == "pdf" else "text/csv",
+        headers={"Content-Disposition": f"attachment; filename=hisaab.{fmt}"},
+    )
+
+
+class Update(BaseModel):
+    period: Ref
+    currency: str
+    status: Literal["pending", "reviewed", "resolved", "closed"]
+    note: str = Field(min_length=1, max_length=500)
+    doc: int = 0
+
+
+@app.post("/api/cases")
+def update(x: Update, u: Owner, s: DB, id: int = 0):
+    if x.doc:
+        document(s, u, x.doc)
+    if id:
+        case = s.query(Case).filter_by(id=id, owner=u.id).with_for_update().first()
+        if not case:
+            raise HTTPException(404, "Case unavailable")
+    else:
+        if not any(
+            g["period"] == x.period
+            and g["currency"] == x.currency
+            and g["status"] != "Matched"
+            for g in ledger(s, u)
+        ):
+            raise HTTPException(422, "Select a difference")
+        case = Case(owner=u.id, period=x.period, currency=x.currency, history=[])
+        s.add(case)
+    case.history = [
+        *case.history,
+        {"at": stamp(), "note": x.note, "status": x.status, "doc": x.doc},
+    ]
+    save(s)
+
+
+class Consent(BaseModel):
+    approved: Literal[True]
+    mode: Literal["groq", "ollama"]
+    excerpt: str = Field(min_length=3, max_length=2400)
+
+
+@app.post("/api/propose/{id}")
+def suggest(id: int, x: Consent, u: Owner, s: DB):
+    d = document(s, u, id)
+    if (
+        x.mode != provider()
+        or x.excerpt not in redact(d.snippet)
+        or u.name.startswith("demo:")
+    ):
+        raise HTTPException(422, "Check provider and excerpt")
+    try:
+        rows = propose(x.excerpt)
+    except (KeyError, TypeError, ValueError, IndexError, httpx.HTTPError):
+        raise HTTPException(503, "Extraction unavailable. Enter manually.")
+    if not rows:
+        raise HTTPException(422, "No supported values. Enter manually.")
+    for p in rows:
+        s.add(
+            Fact(
+                doc=id,
+                source="Proposal: " + p.quote,
+                data=p.entry.model_dump(mode="json"),
+            )
+        )
+    save(s)
