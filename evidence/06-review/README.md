@@ -3,3 +3,6 @@ R1 • Reviewed diffs on amit, owner-scoped lookups, upload bounds, cookie handl
 - Dependency finding. Initial audit flagged Pillow CVE-2026-137940. Removed dependency, bounded image dimensions and reran runtime audit. No known issues reported in that snapshot. npm audit reported zero.
 - Medium. Model quote checks alone accepted a wrong kind. Added source checks with a recall cost. Proposals remain pending. Native parser isolation, account retention and large ledger performance still block public production use.
 - Accessibility. Native labelled controls, links, disclosure elements and mobile interaction tests. No screen-reader study. Review docs/LIMITATIONS.md before a pilot.
+
+## Security follow-up
+User requested stronger protection. Initial uv run pytest tests/test_api.py -q --tb=no produced 7 failures and 18 passes with new tests. Changes to request boundaries and validation responses are documented in docs/SECURITY.md. Full pytest now passes 122 tests. Verified refresh rotation, logout, throttling, cookie flags and request rejection. Runtime pip-audit and npm audit found no known issues. Compose smoke and Chromium demo passed. Both Vite browser tests initially failed after origin enforcement. Preserving Host with changeOrigin false restored both workflows. See evidence/04-test. No external deployment, live AI or penetration test.

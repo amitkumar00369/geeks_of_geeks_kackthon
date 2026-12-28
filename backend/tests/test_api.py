@@ -140,3 +140,58 @@ def test_rejection(client):
     client.post("/api/facts/" + str(f["id"]) + "?status=rejected", json=f["data"])
     assert state()["groups"][-1]["gap"] == 125000
     assert state()["facts"][-1]["status"] == "rejected"
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"x-hisaab": "0"},
+        {"sec-fetch-site": "cross-site"},
+        {"sec-fetch-site": "same-site"},
+        {"origin": "null"},
+        {"origin": "https://other.invalid"},
+    ],
+)
+def test_write_boundary(client, headers):
+    response = client.post("/api/logout", headers=headers)
+    assert response.status_code == 403
+    assert response.headers["cache-control"] == "no-store"
+
+
+def test_private_validation(client):
+    r = client.post("/api/register", json={"name": "worker", "password": "short123"})
+    assert r.status_code == 422
+    assert "short123" not in r.text
+
+
+def test_throttle(client):
+    for _ in range(20):
+        assert client.post("/api/login", json={}).status_code == 422
+    assert client.post("/api/login", json={}).status_code == 429
+
+
+def test_rotation_revocation(client):
+    assert client.post("/api/demo").is_success
+    old = client.cookies.get("refresh")
+    assert client.post("/api/refresh").is_success
+    assert (
+        client.post("/api/refresh", headers={"cookie": "refresh=" + old}).status_code
+        == 401
+    )
+    assert client.post("/api/logout").is_success
+    assert client.get("/api/workspace").status_code == 401
+
+
+def test_cookie_flags(client, monkeypatch):
+    monkeypatch.setenv("HTTPS", "1")
+    result = client.post("/api/demo")
+    for header in result.headers.get_list("set-cookie"):
+        assert all(
+            k in header.lower()
+            for k in ["httponly", "samesite=strict", "secure", "path=/api"]
+        )
+
+
+def test_body_budget(client):
+    assert client.post("/api/login", content=b"x" * 65537).status_code == 413
+    assert client.post("/api/documents", content=b"x" * 5300001).status_code == 413

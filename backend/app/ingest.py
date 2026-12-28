@@ -1,5 +1,6 @@
 import csv
 import io
+import os
 import subprocess
 
 import pymupdf
@@ -15,6 +16,18 @@ def ocr(im):
     try:
         return subprocess.run(
             ["tesseract", "stdin", "stdout", "-l", "eng+hin"],
+            env={
+                k: os.environ[k]
+                for k in (
+                    "PATH",
+                    "SYSTEMROOT",
+                    "TEMP",
+                    "TMP",
+                    "TESSDATA_PREFIX",
+                    "LANG",
+                )
+                if k in os.environ
+            },
             input=buf,
             capture_output=True,
             check=True,
@@ -53,7 +66,11 @@ def extract(name, b):
                 pages = []
                 for page in pdf:
                     t = page.get_text()
-                    if not t.strip() and page.rect.get_area() < 2500000:
+                    if (
+                        not t.strip()
+                        and page.rect.get_area() < 2500000
+                        and max(page.rect.width, page.rect.height) <= 8000
+                    ):
                         pix = page.get_pixmap(matrix=pymupdf.Matrix(2, 2))
                         t = ocr(pix)
                     pages.append(f"Page {page.number + 1}\n{t[:3000]}")

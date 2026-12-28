@@ -3,21 +3,21 @@
 > e2e
 > playwright test
 
-[WebServer] INFO:     Started server process [7188]
+[WebServer] INFO:     Started server process [20948]
 [WebServer] INFO:     Waiting for application startup.
 [WebServer] INFO:     Application startup complete.
 [WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-[WebServer] (node:16852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:23672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:28616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:8432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 Running 2 tests using 1 worker
 
-(node:27248) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:21512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ok 1 ..\tests\mobile.spec.ts:2:1 › review adjustment (999ms)
+  ok 1 ..\tests\mobile.spec.ts:2:1 › review adjustment (667ms)
   ok 2 ..\tests\mobile.spec.ts:17:1 › new worker reviews CSV and tracks an open case (1.3s)
 
-  2 passed (7.7s)
+  2 passed (7.1s)
 exit 0

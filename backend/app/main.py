@@ -1,3 +1,4 @@
+import os
 import secrets
 import time
 from datetime import UTC, datetime
@@ -7,6 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
@@ -25,28 +27,67 @@ Owner = Annotated[User, Depends(current)]
 attempts: dict[str, list[float]] = {}
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    # Validation details may include submitted passwords or financial data.
+    return JSONResponse({"detail": "Check required fields, dates and amounts."}, 422)
+
+
+def check_write(req: Request) -> JSONResponse | None:
+    headers = req.headers
+    scheme = "https" if os.getenv("HTTPS") == "1" else req.url.scheme
+    expected = f"{scheme}://{headers.get('host', '')}"
+    if (
+        headers.get("x-hisaab") != "1"
+        or headers.get("sec-fetch-site", "same-origin") != "same-origin"
+        or headers.get("origin", expected) != expected
+    ):
+        return JSONResponse({"detail": "Request origin or header rejected"}, 403)
+    length = headers.get("content-length", "0")
+    if (
+        "transfer-encoding" in headers
+        or not length.isascii()
+        or not length.isdecimal()
+        or len(length) > 10
+    ):
+        return JSONResponse({"detail": "Use a fixed-length request"}, 400)
+    limit = 5300000 if req.url.path == "/api/documents" else 65536
+    if int(length) > limit:
+        return JSONResponse({"detail": "Request too large"}, 413)
+    if req.url.path in ("/api/login", "/api/register", "/api/demo"):
+        ip = req.client.host if req.client else "-"
+        now = time.monotonic()
+        if len(attempts) >= 4096:
+            for key in list(attempts):
+                if not attempts[key] or attempts[key][-1] <= now - 60:
+                    del attempts[key]
+            if ip not in attempts and len(attempts) >= 4096:
+                return JSONResponse({"detail": "Please retry later"}, 429)
+        attempts[ip] = [v for v in attempts.get(ip, []) if v > now - 60]
+        if len(attempts[ip]) >= 20:
+            return JSONResponse(
+                {"detail": "Retry in one minute"}, 429, headers={"Retry-After": "60"}
+            )
+        attempts[ip].append(now)
+    return None
+
+
 @app.middleware("http")
 async def guard(req: Request, call_next):
-    if req.method != "GET":
-        if req.headers.get("x-hisaab") != "1":
-            return JSONResponse({"detail": "Missing request header"}, 403)
-        if int(req.headers.get("content-length", "0")) > 5300000:
-            return JSONResponse({"detail": "5 MB limit"}, 413)
-        if req.url.path in ("/api/login", "/api/register", "/api/demo"):
-            ip = req.client.host if req.client else "-"
-            now = time.time()
-            attempts[ip] = [v for v in attempts.get(ip, []) if v > now - 60]
-            if len(attempts[ip]) >= 20:
-                return JSONResponse({"detail": "Retry in one minute"}, 429)
-            attempts[ip].append(now)
-    res = await call_next(req)
+    blocked = check_write(req) if req.method != "GET" else None
+    res = blocked if blocked is not None else await call_next(req)
     res.headers.update(
         {
             "Cache-Control": "no-store",
+            "Referrer-Policy": "no-referrer",
             "X-Content-Type-Options": "nosniff",
-            "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'",
+            "X-Frame-Options": "DENY",
+            "Cross-Origin-Resource-Policy": "same-origin",
+            "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
         }
     )
+    if os.getenv("HTTPS") == "1":
+        res.headers["Strict-Transport-Security"] = "max-age=31536000"
     return res
 
 

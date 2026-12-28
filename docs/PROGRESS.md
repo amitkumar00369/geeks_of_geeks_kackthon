@@ -7,3 +7,5 @@
 - [ ] Complete Hindi reporting and live OCR evaluation, production privacy hardening, deeper accessibility review and live provider verification with approved synthetic data.
 - [ ] Owner to recruit voluntary participants and supply anonymous findings. No interviews conducted.
 - [ ] Owner to confirm workshop date, review evidence, capture available Codex screenshots, approve public target and publication. Push history and verify GitHub Actions before submitting repository and release. No external publication or paid deployment performed.
+
+Security follow-up implemented origin checks, private errors, request budgets, container restrictions and session regression tests. See docs/SECURITY.md. Public deployment remains pending.

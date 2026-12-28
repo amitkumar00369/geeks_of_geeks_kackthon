@@ -1,2 +1,8 @@
 # Threat model
 Protect account secrets, slip contents and corrections. Attackers may guess IDs, replay cookies, upload oversized images or embed instructions. Require owner filters, session expiry, header checks on writes, bounded decoding, escaped text and strict proposal validation. No outbound AI by default. Test cross-user and expired access. Operators must restrict database access, encrypt backups, use TLS and isolate native parsers before public use.
+
+## Request boundaries
+Write clients must send X-Hisaab set to 1. Browser Origin must match the request scheme and Host when present. Sec-Fetch-Site must be same-origin when sent. Include the original port when proxying Host. Keep CORS closed. Use fixed-length bodies. The API allows 65,536 bytes for ordinary writes and 5,300,000 bytes for multipart uploads including overhead. The file limit remains 5 MiB. Reverse proxies must reject malformed framing.
+Validation errors omit submitted values. SQLAlchemy hides bound parameters in diagnostics. Avoid request-body logging upstream. Auth endpoints share a 20-attempt per minute budget per observed IP and process. Behind nginx this can be a shared address. Use a trusted proxy and shared limiter before scaling.
+## Operations
+Compose runs the API with a read-only root, 64 MiB temporary filesystem, dropped capabilities, no privilege escalation, 96 process limit and 1 GiB memory cap. OCR receives a limited environment. Native decoding remains in-process. Resource caps are not malware scanning. Set HTTPS=1 only behind working TLS with a preserved public Host. This enables Secure cookies and one-year HSTS on API responses. Local HTTP is for synthetic records.

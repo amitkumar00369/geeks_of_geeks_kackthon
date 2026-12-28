@@ -12,7 +12,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Session
 
-engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///ledger.db"))
+engine = create_engine(
+    os.getenv("DATABASE_URL", "sqlite:///ledger.db"), hide_parameters=True
+)
 
 
 class Base(DeclarativeBase):

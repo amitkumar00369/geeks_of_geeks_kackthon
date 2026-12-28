@@ -1,5 +1,5 @@
 # Test report
-Recorded in [04-test](../evidence/04-test). Backend pytest exercised 112 tests, including one Hypothesis property with 500 examples. 89% application statement coverage. No pytest skips, one Starlette test-client deprecation warning. Ruff covers app. Mypy checks domain, report and providers. Tests use SQLite except the Compose smoke. See logs for elapsed time and exit codes.
+Recorded in [04-test](../evidence/04-test). Backend pytest exercised 122 tests, including one Hypothesis property with 500 examples. 89% application statement coverage. No pytest skips, one Starlette test-client deprecation warning. Ruff covers app. Mypy checks domain, report and providers. Tests use SQLite except the Compose smoke. See logs for elapsed time and exit codes.
 ## Scenario map
 | Brief | Reproduction |
 | --- | --- |
