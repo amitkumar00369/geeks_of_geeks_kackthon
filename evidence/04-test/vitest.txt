@@ -1,0 +1,15 @@
+﻿npm.cmd test
+
+> test
+> vitest run
+
+
+ RUN  v4.1.12 C:/cd/project/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:38:13
+   Duration  389ms (transform 44ms, setup 0ms, import 79ms, tests 19ms, environment 0ms)
+
+exit 0

@@ -100,16 +100,16 @@ def test_expiry(client, monkeypatch):
 
 def test_concurrent_duplicates(client):
     from concurrent.futures import ThreadPoolExecutor
-    from PIL import Image
-    import io
+    import pymupdf
 
     client.post("/api/demo")
-    b = io.BytesIO()
-    Image.new("RGB", (12, 12)).save(b, "PNG")
+    b = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 12, 12), False)
+    b.clear_with(255)
+    image = b.tobytes("png")
 
     def send(_):
         return client.post(
-            "/api/documents", files={"file": ("tiny.png", b.getvalue())}
+            "/api/documents", files={"file": ("tiny.png", image)}
         ).status_code
 
     with ThreadPoolExecutor(2) as pool:

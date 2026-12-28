@@ -2,7 +2,7 @@
 name="hisaab"
 version="0.1.0"
 requires-python=">=3.12"
-dependencies=["fastapi","uvicorn","sqlalchemy","alembic","psycopg[binary]","argon2-cffi","python-multipart","pymupdf","pillow","httpx","tzdata"]
+dependencies=["fastapi","uvicorn","sqlalchemy","alembic","psycopg[binary]","argon2-cffi","python-multipart","pymupdf","httpx","tzdata"]
 
 [dependency-groups]
 dev=["pytest","hypothesis","pytest-cov","ruff","mypy"]

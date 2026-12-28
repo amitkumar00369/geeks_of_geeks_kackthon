@@ -1,0 +1,3 @@
+﻿uv run mypy app/domain.py app/providers.py app/report.py
+Success: no issues found in 3 source files
+exit 0

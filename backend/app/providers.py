@@ -1,5 +1,6 @@
 import os
 import re
+from decimal import Decimal
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
@@ -62,6 +63,13 @@ def propose(t):
         p
         for p in data.rows
         if p.quote in t
+        and Decimal(p.entry.amount)
+        in [
+            Decimal(a)
+            for a in re.findall(
+                r"(?<![\w.,-])[0-9]{1,8}(?:\.[0-9]{1,2})?(?![\w.,])", p.quote
+            )
+        ]
         and all(
             re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", p.quote)
             for v in (
@@ -69,7 +77,6 @@ def propose(t):
                 p.entry.ref,
                 p.entry.period,
                 p.entry.currency,
-                p.entry.amount.removesuffix(".00"),
             )
         )
     ]

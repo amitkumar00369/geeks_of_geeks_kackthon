@@ -4,7 +4,6 @@ import subprocess
 
 import pymupdf
 from fastapi import HTTPException
-from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .domain import Entry
 
@@ -12,12 +11,11 @@ from .domain import Entry
 def ocr(im):
     if im.width * im.height > 12000000:
         raise ValueError
-    buf = io.BytesIO()
-    ImageOps.autocontrast(im.convert("L")).save(buf, "PNG")
+    buf = pymupdf.Pixmap(pymupdf.csGRAY, im).tobytes("png")
     try:
         return subprocess.run(
             ["tesseract", "stdin", "stdout", "-l", "eng+hin"],
-            input=buf.getvalue(),
+            input=buf,
             capture_output=True,
             check=True,
             timeout=10,
@@ -57,23 +55,40 @@ def extract(name, b):
                     t = page.get_text()
                     if not t.strip() and page.rect.get_area() < 2500000:
                         pix = page.get_pixmap(matrix=pymupdf.Matrix(2, 2))
-                        t = ocr(
-                            Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-                        )
+                        t = ocr(pix)
                     pages.append(f"Page {page.number + 1}\n{t[:3000]}")
                 return "application/pdf", "\n".join(pages), []
-        with Image.open(io.BytesIO(b)) as im:
-            if im.format not in ("JPEG", "PNG") or ext not in ("jpg", "jpeg", "png"):
+        if ext == "png" and b.startswith(b"\x89PNG\r\n\x1a\n") and b[12:16] == b"IHDR":
+            mime = "image/png"
+            size = b[16:24]
+            dim = 4
+        elif ext in ("jpg", "jpeg") and b.startswith(b"\xff\xd8\xff"):
+            mime = "image/jpeg"
+            # Read dimensions from a baseline or progressive frame before decoding.
+            pos = 2
+            while pos + 9 < len(b) and b[pos] == 255:
+                if b[pos + 1] in (192, 193, 194):
+                    break
+                length = int.from_bytes(b[pos + 2 : pos + 4], "big")
+                if length < 2:
+                    raise ValueError
+                pos += length + 2
+            else:
                 raise ValueError
-            return "image/" + im.format.lower(), ocr(im)[:12000], []
+            size = b[pos + 5 : pos + 9]
+            dim = 2
+        else:
+            raise ValueError
+        w, h = int.from_bytes(size[:dim], "big"), int.from_bytes(size[dim:], "big")
+        if not 0 < w * h <= 12000000 or max(w, h) > 16000:
+            raise ValueError
+        return mime, ocr(pymupdf.Pixmap(b))[:12000], []
     except (
         ValueError,
         TypeError,
         RuntimeError,
         OSError,
-        Image.DecompressionBombError,
         csv.Error,
-        UnidentifiedImageError,
         pymupdf.FileDataError,
     ):
         raise HTTPException(

@@ -1,0 +1,23 @@
+﻿npm.cmd run e2e
+
+> e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [28976]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[WebServer] (node:26220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:30008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:29292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 ..\tests\mobile.spec.ts:2:1 › review adjustment (1.3s)
+  ok 2 ..\tests\mobile.spec.ts:17:1 › new worker reviews CSV and tracks an open case (1.2s)
+
+  2 passed (7.8s)
+exit 0

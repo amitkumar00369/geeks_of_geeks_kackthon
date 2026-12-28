@@ -1,0 +1,6 @@
+﻿npm.cmd run lint
+
+> lint
+> eslint src
+
+exit 0
