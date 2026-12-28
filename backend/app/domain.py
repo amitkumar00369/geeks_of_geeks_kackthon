@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Ref = Annotated[str, Field(pattern=r"^[\w][\w ./-]{0,49}$")]
 
@@ -18,6 +18,21 @@ class Entry(BaseModel):
     units: int = Field(default=1, ge=1, le=10000)
     target: int = Field(default=0, ge=0, le=1000000)
     basis: Literal["task", "hour"] = "task"
+
+    @field_validator("day", mode="before")
+    @classmethod
+    def iso_day(cls, v):
+        if not isinstance(v, date) and (
+            not isinstance(v, str) or len(v) != 10 or v[4] != "-" or v[7] != "-"
+        ):
+            raise ValueError("Use YYYY-MM-DD")
+        return v
+
+    @field_validator("amount")
+    @classmethod
+    def normalize(cls, v: str) -> str:
+        whole, _, frac = v.partition(".")
+        return str(int(whole)) + "." + frac.ljust(2, "0")
 
     @model_validator(mode="after")
     def valid(self):
@@ -49,8 +64,8 @@ def reconcile(rows: list[dict]) -> list[dict]:
         totals = {"work": 0, "incentive": 0, "deduction": 0, "payment": 0}
         issues = []
         lines = []
-        balances = []
-        credits = []
+        balances: list[list[int]] = []
+        credits: list[list[int]] = []
         seen = set()
         valid = [
             e
@@ -84,6 +99,19 @@ def reconcile(rows: list[dict]) -> list[dict]:
                 dict(id=i, value=e.value, reason=reason, **e.model_dump(mode="json"))
             )
         allocations = []
+        refs = {i: e.ref.casefold() for i, e, _ in items}
+        targets = {refs[b[0]]: b for b in balances}
+        # Reserve exact matches before distributing pooled receipts.
+        for credit in credits:
+            dest_row = targets.get(refs[credit[0]])
+            if dest_row and dest_row[1]:
+                used = min(credit[1], dest_row[1])
+                allocations.append(
+                    {"source": credit[0], "to": dest_row[0], "value": used}
+                )
+                credit[1] -= used
+                dest_row[1] -= used
+        balances = [b for b in balances if b[1]]
         index = 0
         for source, amount in credits:
             while amount and index < len(balances):

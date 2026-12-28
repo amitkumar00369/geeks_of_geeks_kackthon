@@ -69,7 +69,7 @@ def propose(t):
                 p.entry.ref,
                 p.entry.period,
                 p.entry.currency,
-                p.entry.amount,
+                p.entry.amount.removesuffix(".00"),
             )
         )
     ]

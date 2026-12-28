@@ -34,6 +34,7 @@ def extract(name, b):
             rows = csv.DictReader(io.StringIO(raw), strict=True)
             if (
                 not rows.fieldnames
+                or len(set(rows.fieldnames)) != len(rows.fieldnames)
                 or not {"amount", "period", "ref", "kind", "day"}
                 <= set(rows.fieldnames)
                 or "\0" in raw

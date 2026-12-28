@@ -1,0 +1,5 @@
+﻿uv run mypy app/domain.py app/providers.py app/report.py
+app\domain.py:52: error: Need type annotation for "balances" (hint: "balances: list[<type>] = ...")  [var-annotated]
+app\domain.py:53: error: Need type annotation for "credits" (hint: "credits: list[<type>] = ...")  [var-annotated]
+Found 2 errors in 1 file (checked 3 source files)
+exit 1
