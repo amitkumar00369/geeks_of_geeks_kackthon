@@ -1,0 +1,2 @@
+# Threat model
+Protect account secrets, slip contents and corrections. Attackers may guess IDs, replay cookies, upload oversized images or embed instructions. Require owner filters, session expiry, header checks on writes, bounded decoding, escaped text and strict proposal validation. No outbound AI by default. Test cross-user and expired access. Operators must restrict database access, encrypt backups, use TLS and isolate native parsers before public use.
