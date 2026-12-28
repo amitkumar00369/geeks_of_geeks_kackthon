@@ -28,6 +28,31 @@ def provider():
     return os.getenv("AI_PROVIDER", "off")
 
 
+def supported(p: Proposal) -> bool:
+    words = {
+        "payment": ("paid", "payment", "credited", "received", "भुगतान", "प्राप्त"),
+        "work": ("work", "task", "tasks", "hours", "काम", "घंटे"),
+        "deduction": ("deduction", "deducted", "कटौती"),
+        "incentive": ("bonus", "incentive", "बोनस", "प्रोत्साहन"),
+    }
+    q = p.quote.casefold()
+
+    def present(value: str) -> bool:
+        return bool(re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", q))
+
+    if not any(present(word) for word in words[p.entry.kind]):
+        return False
+    if p.entry.basis == "hour" and not any(
+        present(word) for word in ("hour", "hours", "घंटे")
+    ):
+        return False
+    return all(
+        present(str(n))
+        for n in (p.entry.units if p.entry.units > 1 else 0, p.entry.target)
+        if n
+    )
+
+
 def propose(t):
     mode = provider()
     if mode not in ("groq", "ollama"):
@@ -63,6 +88,7 @@ def propose(t):
         p
         for p in data.rows
         if p.quote in t
+        and supported(p)
         and Decimal(p.entry.amount)
         in [
             Decimal(a)

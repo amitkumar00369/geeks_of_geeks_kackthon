@@ -12,7 +12,7 @@ entry = {
     "period": "Jan",
     "ref": "T1",
 }
-quote = "2026-01-01 Jan T1 INR 750"
+quote = "payment 2026-01-01 Jan T1 INR 750"
 cases = [
     ("payment", quote, entry, entry),
     ("wrong magnitude", quote, {**entry, "amount": "7500"}, None),

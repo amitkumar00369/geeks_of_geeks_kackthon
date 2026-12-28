@@ -8,9 +8,9 @@ from app.providers import propose, redact
 def test_mock(monkeypatch, scenario):
     monkeypatch.setenv("AI_PROVIDER", "ollama")
     monkeypatch.setenv("AI_MODEL", "mock")
-    quote = "2026-01-01 T1 Jan INR 750"
+    quote = "payment 2026-01-01 T1 Jan INR 750"
     if scenario == "hindi":
-        quote = "भुगतान " + quote
+        quote = "भुगतान " + quote.removeprefix("payment ")
 
     def post(url, **kw):
         if scenario == "offline":
