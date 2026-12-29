@@ -13,3 +13,5 @@ Security follow-up implemented origin checks, private errors, request budgets, c
 Responsive update. Wrapped small-screen navigation, stacked narrow forms, larger touch targets and tested three workflows across Chromium, WebKit and Firefox on Windows. See docs/TESTING.md.
 
 Routing fix 8777cfe opens Settings after registration. All pages work before saving preferences. See evidence/routing.md.
+
+Manual testing guide d8ceb88 covers new-account navigation, evidence, reconciliation and follow-up. See evidence/manual-qa.md.
