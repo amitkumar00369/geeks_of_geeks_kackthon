@@ -278,7 +278,10 @@ function Evidence({ s, run }: Props) {
         <section>
           <article>
             <label>
-              <Upload /> Upload a slip or statement
+              <div className="flex flex-col items-center cursor-pointer justify-center gap-4 border-[#888] my-6 border border-dashed p-5 rounded-xl">
+              <Upload />
+               Upload a slip or statement
+              </div>
               <input
                 type="file"
                 accept=".csv,.pdf,.png,.jpg,.jpeg"
@@ -295,6 +298,7 @@ function Evidence({ s, run }: Props) {
                     e.target.value = "";
                   }
                 }}
+                hidden
               />
             </label>
             <p>
