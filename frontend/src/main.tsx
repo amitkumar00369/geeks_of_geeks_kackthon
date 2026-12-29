@@ -176,7 +176,7 @@ function Editor({
             <select
               name={k}
               defaultValue={
-                k === "kind" ? kind : d?.currency || s.profile.currency
+                k === "kind" ? kind : d?.currency || s.profile.currency || "INR"
               }
               onChange={(e) => {
                 if (k === "kind") set(e.target.value);
@@ -391,7 +391,7 @@ function Evidence({ s, run }: Props) {
 }
 function Ledger({ s, full = false }: { s: State; full?: boolean }) {
   const currencies = Array.from(
-    new Set([s.profile.currency, ...s.groups.map((g) => g.currency)]),
+    new Set([s.profile.currency || "INR", ...s.groups.map((g) => g.currency)]),
   );
   const pending = s.facts.filter((f) => f.status === "pending");
   return (
@@ -399,7 +399,7 @@ function Ledger({ s, full = false }: { s: State; full?: boolean }) {
       <header>
         <div>
           <small>
-            {s.profile.role} · {s.demo ? "Sample worker" : s.name}
+            {s.profile.role && `${s.profile.role} · `}{s.demo ? "Sample worker" : s.name}
           </small>
           <h1>{full ? "Reconciliation" : "Earnings overview"}</h1>
         </div>
@@ -540,6 +540,7 @@ function App() {
     tell("");
     try {
       const r = await api(path, body, method);
+      if (path === "register") nav("/settings", { replace: true });
       if (path === "logout" || path === "demo") {
         client.removeQueries({ queryKey: ["workspace"], type: "inactive" });
         nav("/");
@@ -606,20 +607,13 @@ function App() {
                 </button>
               </div>
             )}
-            {!s.profile.role ? (
-              <Profile {...{ s, run }} />
-            ) : (
-              <Routes>
-                <Route path="/reports" element={<Follow {...{ s, run }} />} />
-                <Route
-                  path="/evidence"
-                  element={<Evidence {...{ s, run }} />}
-                />
-                <Route path="/settings" element={<Profile {...{ s, run }} />} />
-                <Route path="/ledger" element={<Ledger s={s} full />} />
-                <Route path="*" element={<Ledger s={s} />} />
-              </Routes>
-            )}
+            <Routes>
+              <Route path="/reports" element={<Follow {...{ s, run }} />} />
+              <Route path="/evidence" element={<Evidence {...{ s, run }} />} />
+              <Route path="/settings" element={<Profile {...{ s, run }} />} />
+              <Route path="/ledger" element={<Ledger s={s} full />} />
+              <Route path="*" element={<Ledger s={s} />} />
+            </Routes>
           </main>
         </div>
       )}

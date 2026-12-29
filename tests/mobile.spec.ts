@@ -20,6 +20,18 @@ test("new worker reviews CSV and tracks an open case",async({page})=>{
  await page.getByLabel("Username").fill("trial"+Date.now())
  await page.getByLabel(/Password/).fill("synthetic-only")
  await page.getByText("Register",{exact:true}).click()
+ await expect(page).toHaveURL(/\/settings$/)
+ for (const [label, heading] of [
+   ["Evidence", "Evidence"],
+   ["Reconcile", "Reconciliation"],
+   ["Reports", "Reports & cases"],
+   ["Overview", "Earnings overview"],
+   ["Settings", "Your work preferences"],
+ ]) {
+   await page.getByRole("link", {name: label, exact: true}).click()
+   if (label === "Evidence") await page.reload()
+   await expect(page.getByRole("heading", {name: heading, exact: true})).toBeVisible()
+ }
  await page.getByText("Save preferences").click()
  await page.getByText("Add evidence").click()
  await page.locator('input[type=file]').setInputFiles("public/example.csv")
